@@ -90,6 +90,14 @@ describe('the document parser', () => {
     expect(hashDocument('a\nc\n')).not.toBe(lf)
   })
 
+  it('imports mixed top-level task markers with the same ids and check state as dashes', () => {
+    const mixed = '* [ ] **P1** — first\n+ [x] **P2** — second\n- [ ] third'
+    const dashed = mixed.replace(/^[*+]/gm, '-')
+    expect(parsePlanDocument(mixed).items).toEqual(parsePlanDocument(dashed).items)
+    expect(parsePlanDocument(mixed).items).toHaveLength(3)
+    expect(() => parsePlanDocument('* [ ] **P1** — one\n+ [x] **P1** — two')).toThrow(/lines 1 and 2/)
+  })
+
   it('refuses a duplicate id, naming both lines', () => {
     const text = ['- [ ] **P1** — one', '- [ ] **P1** — two'].join('\n')
     expect(() => parsePlanDocument(text)).toThrow(/'P1'|P1/)
@@ -102,7 +110,7 @@ describe('the document parser', () => {
   })
 
   it('refuses a document with no items instead of importing an empty plan', () => {
-    expect(() => parsePlanDocument('# Plan\n\njust prose\n')).toThrow(/no plan items/)
+    expect(() => parsePlanDocument('# Plan\n\njust prose\n')).toThrow('use -, * or +')
   })
 
   it('refuses an id that cannot double as a spec id', () => {

@@ -220,7 +220,7 @@ export class PlanError extends Error {
 // Document parsing
 // ---------------------------------------------------------------------------------------------------
 
-const ITEM_LINE = /^- \[( |x|X)\]\s+(.*)$/
+const ITEM_LINE = /^[-*+] \[( |x|X)\]\s+(.*)$/
 const ID_ITEM = /^\*\*([^*]+)\*\*\s*[—–-]\s*(.*)$/
 const HEADING_LINE = /^#{1,6}\s/
 const BLOCKQUOTE_LINE = /^>/
@@ -324,8 +324,8 @@ export function parsePlanDocument(text: string): PlanDocument {
   if (items.length === 0) {
     throw new PlanError(
       sample
-        ? `no plan items found; expected "- [ ] **ID** — text" or "- [ ] text" (first candidate: ${sample})`
-        : 'no plan items found; expected lines like "- [ ] **ID** — text" or "- [ ] text"',
+        ? `no plan items found; use -, * or + before "[ ] **ID** — text" or "[ ] text" (first candidate: ${sample})`
+        : 'no plan items found; use -, * or + before "[ ] **ID** — text" or "[ ] text"',
       'refused',
     )
   }
